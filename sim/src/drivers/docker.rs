@@ -53,7 +53,8 @@ impl DockerDriver {
     }
 }
 
-const DEFAULT_IMAGE: &str = "ghcr.io/ledgerhq/ledger-app-builder/ledger-app-dev-tools:latest";
+/// Default docker image used when [Options::image] is not set
+pub const DEFAULT_IMAGE: &str = "ghcr.io/ledgerhq/ledger-app-builder/ledger-app-dev-tools:latest";
 
 /// [Driver] implementation for [DockerDriver]
 #[async_trait]
@@ -95,9 +96,16 @@ impl Driver for DockerDriver {
 
         debug!("command: {}", cmd.join(" "));
 
+        // Select docker image
+        let image = opts
+            .image
+            .clone()
+            .unwrap_or_else(|| DEFAULT_IMAGE.to_string());
+        debug!("Using image: {image}");
+
         // Setup container
         let create_config = ContainerCreateBody {
-            image: Some(DEFAULT_IMAGE.to_string()),
+            image: Some(image),
             cmd: Some(cmd),
             attach_stdout: Some(true),
             attach_stderr: Some(true),

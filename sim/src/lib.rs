@@ -159,6 +159,10 @@ pub struct Options {
     /// Trace syscalls
     #[clap(long)]
     pub trace: bool,
+
+    /// Docker image override (docker driver only, defaults to ledger-app-dev-tools:latest)
+    #[clap(long, env = "SPECULOS_IMAGE")]
+    pub image: Option<String>,
 }
 
 impl Default for Options {
@@ -174,6 +178,7 @@ impl Default for Options {
             debug: false,
             root: None,
             trace: false,
+            image: None,
         }
     }
 }

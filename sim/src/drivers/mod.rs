@@ -11,7 +11,7 @@ mod local;
 pub use local::{LocalDriver, LocalHandle};
 
 mod docker;
-pub use docker::{DockerDriver, DockerHandle};
+pub use docker::{DockerDriver, DockerHandle, DEFAULT_IMAGE};
 
 /// Mode selector for generic drivers
 #[derive(Copy, Clone, PartialEq, Debug, clap::ValueEnum, EnumString, VariantNames, Display)]

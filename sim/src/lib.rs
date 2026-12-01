@@ -88,20 +88,31 @@ pub enum Model {
     /// Flex
     Flex,
     /// Nano Gen 5
+    #[strum(serialize = "nanogen5", to_string = "apex_p")]
     NanoGen5,
 }
 
 impl Model {
-    /// Fetch target name for a given ledger model
-    pub fn target(&self) -> &'static str {
+    /// Fetch the build target name for a given ledger model.
+    ///
+    /// This is the name used by the app packager (`cargo ledger`) for build
+    /// target and output directories, which differs from the speculos model
+    /// name (rendered by [`Display`][core::fmt::Display]) for the Nano S Plus.
+    pub fn target_name(&self) -> &'static str {
         match self {
             Model::NanoS => "nanos",
             Model::NanoSP => "nanosplus",
             Model::NanoX => "nanox",
             Model::Stax => "stax",
             Model::Flex => "flex",
-            Model::NanoGen5 => "nanogen5",
+            Model::NanoGen5 => "apex_p",
         }
+    }
+
+    /// Fetch target name for a given ledger model
+    #[deprecated(since = "0.1.1", note = "renamed to `target_name`")]
+    pub fn target(&self) -> &'static str {
+        self.target_name()
     }
 }
 
@@ -245,12 +256,31 @@ mod tests {
             (Model::NanoX, "nanox", "nanox"),
             (Model::Stax, "stax", "stax"),
             (Model::Flex, "flex", "flex"),
-            (Model::NanoGen5, "nanogen5", "nanogen5"),
+            (Model::NanoGen5, "apex_p", "apex_p"),
+            (Model::NanoGen5, "apex_p", "nanogen5"),
         ];
 
         for (model, enc, dec) in t {
             assert_eq!(&model.to_string(), enc);
             assert_eq!(Ok(*model), Model::from_str(dec));
+        }
+    }
+
+    /// Build target names differ from the speculos model names rendered by
+    /// [Display][core::fmt::Display] for the Nano S Plus
+    #[test]
+    fn model_target_names() {
+        let t = &[
+            (Model::NanoS, "nanos"),
+            (Model::NanoSP, "nanosplus"),
+            (Model::NanoX, "nanox"),
+            (Model::Stax, "stax"),
+            (Model::Flex, "flex"),
+            (Model::NanoGen5, "apex_p"),
+        ];
+
+        for (model, target) in t {
+            assert_eq!(&model.target_name(), target);
         }
     }
 }
